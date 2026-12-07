@@ -8,6 +8,7 @@ import { BriefcaseBusiness, Plus } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { fetcherClient } from "@/utils/fetcherClient";
+import { useLiveUpdates } from "@/context/socketContext";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -82,6 +83,11 @@ const Page = () => {
         profileId,
         title,
     ]);
+
+    // Job approved/rejected by an admin, or a new application: reload the list.
+    useLiveUpdates(["job", "application"], () => {
+        if (profileId) void fetchJobs();
+    });
 
     useEffect(() => {
         if (profileId) fetchJobs();
