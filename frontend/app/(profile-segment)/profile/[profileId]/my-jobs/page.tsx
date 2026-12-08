@@ -9,6 +9,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { fetcherClient } from "@/utils/fetcherClient";
 import { useLiveUpdates } from "@/context/socketContext";
+import { useAuthStore } from "@/state/store";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -28,6 +29,7 @@ const Page = () => {
     const searchParams = useSearchParams();
 
     const profileId = params?.profileId || "";
+    const isRecruiter = useAuthStore((state) => state.user?.role === "recruiter");
     const currentPage = Math.max(1, Number.parseInt(searchParams.get("page") || "1", 10) || 1);
     const tab = searchParams.get("status") || "published";
     const navigate = (status: string, page: number) => {
@@ -120,11 +122,11 @@ const Page = () => {
                 title="My job posts"
                 description="Manage published roles, drafts, and review decisions."
                 icon={<BriefcaseBusiness className="h-5 w-5" />}
-                action={(
+                action={isRecruiter ? (
                     <Button asChild className="h-10 shrink-0 rounded-xl bg-violet-700 px-4 font-semibold hover:bg-violet-800">
                         <Link href="/post-job"><Plus className="mr-2 h-4 w-4" />Post a job</Link>
                     </Button>
-                )}
+                ) : undefined}
             />
             <Tabs value={tab} onValueChange={(value) => navigate(value, 1)} className="w-full">
                 <TabsList className="h-auto w-full flex-wrap justify-start gap-1 rounded-2xl border border-slate-200 bg-white p-1.5 sm:w-fit">
